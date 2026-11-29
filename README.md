@@ -62,8 +62,10 @@ python3 -m http.server 8000
 Potom otvor `http://localhost:8000`.
 
 Zverejnenie cez GitHub Pages: v repozitári **Settings → Pages → Deploy from a branch**, vyber vetvu
-a priečinok `/ (root)`. Stránka používa len relatívne cesty, takže funguje aj na adrese
-`https://<meno>.github.io/diktaty/`. Rovnako dobre poslúži ľubovoľný statický hosting.
+a priečinok `/ (root)`. Na bezplatnom GitHube musí byť repozitár verejný. Stránka sa zostaví pri
+najbližšom nahratí zmien do zvolenej vetvy (priebeh vidno v záložke **Actions**) a potom beží na
+adrese `https://<meno>.github.io/diktaty/`. Používa len relatívne cesty, takže rovnako dobre poslúži
+ľubovoľný statický hosting.
 
 Na telefóne sa dá stránka pridať na plochu (*Pridať na plochu* / *Add to Home Screen*) a správa sa
 potom ako aplikácia. Na iPhone má aplikácia na ploche vlastné úložisko, takže kľúče nastav až v nej.
