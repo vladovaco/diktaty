@@ -1,92 +1,149 @@
 # Diktáty
 
-Webová aplikácia na domáce precvičovanie diktátov zo slovenčiny. Dieťa si vyberie ročník, tému,
-pravopisný jav a počet slov, aplikácia vymyslí diktát a prečíta ho nahlas – najprv celú vetu, potom
-po niekoľkých slovách. Dieťa píše rukou do zošita a na konci si text samo skontroluje.
+Webová aplikácia na domáce precvičovanie diktátov zo slovenčiny. Rodič si založí účet, vyberie diktát
+z katalógu alebo si dá vymyslieť diktát na mieru, a aplikácia ho dieťaťu prečíta nahlas – vetu po vete
+a po častiach. Dieťa píše rukou do zošita a na konci si text skontroluje.
 
-Celé je to statická stránka (HTML, CSS, JavaScript bez zostavovania). Žiadny vlastný server:
-prehliadač volá priamo dve služby.
+**Stack:** PHP 8.1+ bez frameworku, MySQL 8 / MariaDB 10.5+, obyčajný JavaScript bez zostavovania.
+Navrhnuté pre zdieľaný hosting: žiadne procesy na pozadí, cron je voliteľný.
 
 | Čo | Služba | Kde v kóde |
 | --- | --- | --- |
-| Čítanie nahlas | [ElevenLabs](https://elevenlabs.io) Text to Speech | `js/tts.js` |
-| Vymyslenie diktátu | [Claude API](https://platform.claude.com) (model `claude-opus-5-5`) | `js/generator.js` |
+| Vymýšľanie textov | Claude API (`claude-opus-5-5`, oficiálne PHP SDK) | `app/Services/Generator.php` |
+| Hlas | ElevenLabs Text to Speech | `app/Services/Tts.php`, `app/Services/Audio.php` |
+| Platby | Stripe Checkout, Billing a zákaznícky portál | `app/Services/Billing.php` |
+| E-maily | SMTP cez PHPMailer | `app/Core/Mailer.php` |
 
-## Ovládanie pri diktovaní
+## Čo aplikácia vie
 
-- **Ďalej** – ďalšia časť vety (na konci **Hotovo**).
-- **Ešte raz** – zopakuje práve diktovanú časť.
-- **Celá veta** – prečíta celú aktuálnu vetu.
-- **Šípka späť** – vráti sa o jednu časť.
-- **Pomalšie** – spomalí čítanie.
+**Používateľ**
 
-Po dopísaní sa ukáže text diktátu na linajkách; slová s precvičovaným javom sú podčiarknuté
-červenou a ťuknutím na vetu si ju dieťa nechá prečítať znova. Diktáty sa ukladajú do záložky
-**Posledné**, dajú sa písať opakovane a dá sa k nim zapísať počet chýb.
+- Registrácia a prihlásenie e-mailom: príde jednorazový kód, heslo neexistuje.
+- Účet môže byť prihlásený najviac na 3 zariadeniach; pri štvrtom si používateľ vyberie, ktoré odhlásiť.
+- Katalóg s vyhľadávaním (text bez ohľadu na diakritiku, ročník, pravopisný jav, téma, dĺžka).
+- Diktát na mieru: ročník, téma, jav, počet slov – alebo vlastný vložený text.
+- Prehrávač: celá veta, potom po častiach; zopakovať časť, celú vetu, krok späť, pomalšie čítanie.
+- Kontrola: text na linajkách, slová s precvičovaným javom podčiarknuté červenou, počet chýb do histórie.
+- Profily detí a história pre každé dieťa.
+- „Našiel som chybu“ v prehrávači, pri kontrole aj v účte.
+- Účet: balíček, zariadenia, hlas, stiahnutie vlastných údajov, vymazanie účtu.
 
-Záložka **Vlastný text** nadiktuje ľubovoľný vložený text (napríklad diktát zo školy) – na to stačí
-kľúč ElevenLabs.
+**Správca** (`/admin`, pre e-maily uvedené v `app.admin_emails`)
 
-## Nastavenie (raz, robí rodič)
+1. **Nové texty** – dávka podľa zadania (ročníky × javy × počet, témy sa striedajú) s odhadom ceny.
+2. **Kontrola textov** – čítanie, úprava, schválenie alebo zahodenie.
+3. **Hlas a zverejnenie** – pre vybrané schválené texty sa vybraným hlasom nahrá zvuk; po vypočutí sa zverejnia.
+4. **Zverejnený katalóg** – stiahnutie, ukážky zadarmo, dohranie ďalšieho hlasu.
 
-V aplikácii otvor **Nastavenia** (ikona vpravo hore):
+Ďalej hlasy, hlásenia chýb, používatelia (kredity, diktáty na mieru vhodné do katalógu) a náklady
+(skutočná spotreba Claude a ElevenLabs, marža balíčkov).
 
-1. **API kľúč ElevenLabs** – vytvoríš v [ElevenLabs → API Keys](https://elevenlabs.io/app/settings/api-keys).
-   Kľúču stačí povolenie *Text to Speech* a čítanie hlasov a modelov; odporúčam nastaviť mu limit kreditov.
-2. **Hlas** – aplikácia načíta hlasy z účtu a slovenské ponúkne ako prvé. Slovenský hlas si treba
-   vopred pridať do účtu z knižnice hlasov ElevenLabs.
-3. **API kľúč Claude** – vytvoríš v [Claude Console](https://platform.claude.com/settings/keys).
-   Je to samostatný účet s vlastným kreditom, nie predplatné claude.ai.
-4. **Druhé zariadenie** – tlačidlo vytvorí odkaz, ktorým preneseš nastavenia do telefónu dieťaťa.
+Kalkulácia nákladov a návrh balíčkov: [`docs/naklady-a-balicky.md`](docs/naklady-a-balicky.md).
 
-Kľúče sa ukladajú len v prehliadači daného zariadenia (`localStorage`) a posielajú sa iba službám
-ElevenLabs a Claude. Kto má zariadenie v rukách, vie sa ku kľúčom dostať, preto používaj kľúče
-s limitom a stránku s vlastnými kľúčmi nenechávaj na cudzom zariadení. Odkaz na prenos nastavení
-obsahuje kľúče – posielaj ho len sebe.
+## Nasadenie na zdieľaný hosting
 
-### Koľko to stojí
+1. **Závislosti.** Na počítači (alebo cez SSH na hostingu) spusti v priečinku projektu:
 
-- **ElevenLabs:** každá veta sa číta dvakrát (celá a po častiach), takže diktát s 50 slovami minie
-  zhruba 700 kreditov pri modeli Multilingual v2. Opakované prehratie tej istej časti je zadarmo.
-  Pri diktovaní po celých vetách je spotreba polovičná.
-- **Claude:** jeden diktát vychádza rádovo na jednotky centov.
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   ```
 
-## Spustenie
+   Vznikne priečinok `vendor/`. Bez SSH ho nahraj na hosting spolu s ostatnými súbormi.
 
-Lokálne (ES moduly potrebujú HTTP server, zo súboru sa stránka nenačíta):
+2. **Súbory.** Nahraj celý projekt. Koreň webu nasmeruj na priečinok `public/`. Ak to hosting nedovolí,
+   nahraj projekt priamo do koreňa webu – súbor `.htaccess` v koreni presmeruje všetko do `public/`
+   a zvyšok projektu zneprístupní (vyžaduje Apache s `mod_rewrite`).
+
+3. **Databáza.** Vytvor databázu s kódovaním `utf8mb4` a importuj `database/schema.sql` (napr. cez phpMyAdmin).
+
+4. **Konfigurácia.** Skopíruj `config/config.local.example.php` ako `config/config.local.php` a vyplň:
+   adresu webu, `app.secret` (dlhý náhodný reťazec), `app.admin_emails`, prístup k databáze, SMTP,
+   kľúče Claude, ElevenLabs a Stripe, údaje prevádzkovateľa (`company`).
+
+5. **Práva na zápis.** Priečinky `storage/audio` a `storage/logs` musia byť zapisovateľné pre PHP.
+
+6. **HTTPS.** Zapni certifikát; aplikácia potom posiela cookies len cez šifrované spojenie.
+
+7. **Prvé prihlásenie.** Otvor web, prihlás sa e-mailom z `app.admin_emails` a choď na `/admin`.
+   Začni časťou **Hlasy** (pridaj slovenský hlas z účtu ElevenLabs), potom **Nové texty**.
+
+8. **Cron (voliteľné).** Dávky v administrácii poháňa otvorená stránka. Aby dobehli aj po jej zatvorení,
+   nastav raz za minútu:
+
+   ```bash
+   php /cesta/k/projektu/bin/worker.php
+   ```
+
+### Stripe
+
+1. V Stripe vytvor produkty a ceny (Price): pre každý platený balíček mesačnú a ročnú opakovanú cenu,
+   pre dokúpenie kreditov jednorazovú. Sumy majú zodpovedať `config/config.php` (kľúče `plans`, `packs`).
+2. ID cien (`price_…`) zapíš do `config/config.local.php`.
+3. Pridaj webhook na adresu `https://tvoj-web/stripe/webhook` s udalosťami `checkout.session.completed`,
+   `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`.
+   Jeho podpisový kľúč (`whsec_…`) zapíš do `stripe.webhook_secret`.
+4. Zapni zákaznícky portál (Settings → Billing → Customer portal), aby si používatelia vedeli zmeniť
+   kartu a zrušiť predplatné.
+
+Kým nie je vyplnený `stripe.secret_key`, tlačidlá na platbu hlásia, že platby nie sú zapnuté.
+
+### ElevenLabs a Claude
+
+- **ElevenLabs:** kľúč s povolením Text to Speech a čítaním hlasov a modelov. Slovenský hlas si najprv
+  pridaj do účtu z knižnice hlasov. Na komerčné použitie treba platený plán.
+- **Claude:** kľúč z Claude Console (platform.claude.com) s kreditom. Pri odmietnutí požiadavky
+  z bezpečnostných dôvodov API samo skúsi záložný model (`fallbacks: "default"`).
+
+## Lokálny vývoj
 
 ```bash
-python3 -m http.server 8000
+composer install
 ```
 
-Potom otvor `http://localhost:8000`.
+```bash
+mysql -e "CREATE DATABASE diktaty CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+```
 
-Zverejnenie cez GitHub Pages: v repozitári **Settings → Pages → Deploy from a branch**, vyber vetvu
-a priečinok `/ (root)`. Na bezplatnom GitHube musí byť repozitár verejný. Stránka sa zostaví pri
-najbližšom nahratí zmien do zvolenej vetvy (priebeh vidno v záložke **Actions**) a potom beží na
-adrese `https://<meno>.github.io/diktaty/`. Používa len relatívne cesty, takže rovnako dobre poslúži
-ľubovoľný statický hosting.
+```bash
+mysql diktaty < database/schema.sql
+```
 
-Na telefóne sa dá stránka pridať na plochu (*Pridať na plochu* / *Add to Home Screen*) a správa sa
-potom ako aplikácia. Na iPhone má aplikácia na ploche vlastné úložisko, takže kľúče nastav až v nej.
+V `config/config.local.php` nastav `mail.driver` na `log` (kódy sa zapisujú do `storage/logs/mail.log`)
+a `anthropic.driver` aj `elevenlabs.driver` na `fake` – texty a zvuk sa potom napodobnia bez kľúčov
+a bez nákladov. Potom:
+
+```bash
+php -S 127.0.0.1:8080 -t public
+```
 
 ## Štruktúra
 
 ```
-index.html            všetky obrazovky
-css/app.css           vzhľad
-js/app.js             rozhranie: formulár, diktovanie, kontrola, nastavenia
-js/generator.js       zadanie pre Claude a spracovanie odpovede
-js/tts.js             ElevenLabs, zásobník nahrávok, prehrávač
-js/text.js            delenie textu na vety a diktované časti
-js/data.js            ročníky, témy, pravopisné javy
-js/store.js           ukladanie do localStorage
-fonts/                písmo Andika (SIL Open Font License, pozri fonts/OFL.txt)
+public/              koreň webu: index.php (všetky adresy), assets/ (CSS, JS, písmo, ikony)
+app/Core/            router, databáza, šablóny, cookies, ochrana formulárov, e-maily
+app/Domain/          učivo (ročníky, témy, javy) a delenie textu na vety a časti
+app/Services/        prihlasovanie, diktáty, hlas, generovanie, fronta úloh, platby, nároky, náklady
+app/Controllers/     obsluha stránok; Admin/ je administrácia
+app/Views/           šablóny; legal/ sú obchodné podmienky a ochrana osobných údajov
+config/              config.php (predvolené hodnoty, balíčky, ceny), config.local.php (tajné údaje)
+database/schema.sql  schéma databázy
+storage/             nahrávky a logy (mimo webu)
+bin/worker.php       voliteľný cron pre frontu úloh
+docs/                kalkulácia nákladov a balíčkov
 ```
 
-Témy, pravopisné javy a bežné rozsahy podľa ročníka sa upravujú v `js/data.js`, zadanie pre model
-v `js/generator.js`.
+Balíčky a limity sa menia v `config/config.php`, učivo v `app/Domain/Taxonomy.php`, zadanie pre model
+v `app/Services/Generator.php`.
 
-Oficiálne SDK pre Claude sa načítava ako ES modul z `cdn.jsdelivr.net` (pripnutá verzia), až keď
-treba vymyslieť diktát. Pri odmietnutí požiadavky z bezpečnostných dôvodov API samo skúsi záložný
-model (`fallbacks: "default"`).
+## Bezpečnosť a údaje
+
+- Kľúče služieb sú len na serveri; prehliadač ich nikdy nevidí.
+- Prihlásenie drží cookie zariadenia (v databáze je len jej odtlačok). Aplikácia nepoužíva PHP sessions.
+- Nahrávky sú mimo koreňa webu a podávajú sa len prihlásenému používateľovi s nárokom na daný diktát.
+- Modelu a službe hlasu sa neposiela e-mail ani meno dieťaťa – len zadanie diktátu a jeho text.
+- Používa sa len nevyhnutné cookies, bez analytiky a reklamy.
+
+Právne texty v `app/Views/legal/` sú návrh. Pred spustením ich má prejsť právnik a treba v nich doplniť
+údaje označené „doplniť“ (hosting, poskytovateľ e-mailov, údaje firmy v `config.local.php`).
+
+Písmo Andika: SIL Open Font License (`public/assets/fonts/OFL.txt`).

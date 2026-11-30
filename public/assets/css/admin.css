@@ -1,0 +1,555 @@
+/* Administrácia: nástroj na počítač. Rovnaký svet ako aplikácia (papier, atrament), hustejšie rozloženie. */
+
+body.admin {
+  display: grid;
+  grid-template-columns: 16.5rem minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--paper);
+  font-size: 1rem;
+}
+
+.admin-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  height: 100vh;
+  padding: 1.25rem 0.75rem;
+  overflow-y: auto;
+  background: var(--blue);
+  color: #fff;
+}
+
+.admin-side .wordmark {
+  display: grid;
+  padding: 0 0.625rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.admin-side .wordmark small {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.admin-side nav {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.admin-side-group {
+  margin-top: 0.875rem;
+  padding: 0 0.625rem 0.25rem;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+
+.admin-side nav a,
+.admin-side-back {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.625rem;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-side nav a:hover,
+.admin-side-back:hover {
+  background: var(--blue-deep);
+}
+
+.admin-side nav a[aria-current='page'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.admin-side :focus-visible {
+  outline-color: #fff;
+}
+
+.admin-side .count {
+  min-width: 1.625rem;
+  padding: 0 0.4375rem;
+  border-radius: 999px;
+  background: var(--marker);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-side-back {
+  justify-content: flex-start;
+  margin-top: auto;
+  font-weight: 400;
+}
+
+.admin-main {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 76rem;
+  padding: 2rem 2rem 4rem;
+}
+
+.admin-main > .flash {
+  margin: 0;
+}
+
+.admin-head {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.admin-head .lead {
+  max-width: 72ch;
+}
+
+.admin-head .title + .lead,
+.admin-head .title + .meta {
+  margin-top: 0;
+}
+
+.card {
+  padding: 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+
+.card .group-title {
+  font-size: 1.125rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.grades-wide {
+  grid-template-columns: repeat(9, minmax(2.75rem, 3.5rem));
+}
+
+.legend-small {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.input-narrow {
+  max-width: 10rem;
+}
+
+.input-inline {
+  width: auto;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 1rem;
+}
+
+.input-number {
+  width: 4.5rem;
+}
+
+.admin .input {
+  min-height: 2.75rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.admin .chip-face {
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.admin .grades .chip-face {
+  min-height: 2.75rem;
+  padding: 0;
+  font-size: 1.0625rem;
+}
+
+.admin .btn-small {
+  min-height: 2.5rem;
+  font-size: 0.9375rem;
+}
+
+.check-inline {
+  display: inline-grid;
+  grid-template-columns: 1.375rem auto;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 1rem;
+}
+
+.check-inline input {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+}
+
+/* ---------- Lišta s hromadnými akciami ---------- */
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 0;
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--rule);
+}
+
+.toolbar .input {
+  width: auto;
+  min-width: 12rem;
+}
+
+.toolbar-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbar-count {
+  min-width: 6.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.estimate {
+  padding: 0.625rem 0.875rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 12px;
+  background: var(--marker);
+  font-weight: 700;
+}
+
+.toolbar + .estimate {
+  margin: 0.75rem 0;
+}
+
+.chip.is-unavailable .chip-face {
+  opacity: 0.45;
+}
+
+.estimate.is-warning {
+  border-color: var(--red);
+  background: #fdeceb;
+  color: var(--red-deep);
+}
+
+.estimate:empty {
+  display: none;
+}
+
+/* ---------- Tabuľky ---------- */
+
+.table {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+form > .table,
+.admin-main > .table {
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+
+.table th,
+.table td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1.5px solid var(--rule);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table th {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover {
+  background: var(--paper);
+}
+
+.col-check {
+  width: 2.75rem;
+}
+
+.col-check input,
+.table input[type='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--blue);
+}
+
+.table .tag + .tag {
+  margin-left: 0.25rem;
+}
+
+/* ---------- Kontrola textov ---------- */
+
+.draft {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+
+.draft-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.375rem 1rem;
+}
+
+.draft-title {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.draft-text {
+  max-width: 70ch;
+  font-size: 1.1875rem;
+  line-height: 2;
+}
+
+.draft-text .fw {
+  text-underline-offset: 0.25em;
+}
+
+.draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Miesto, kde sa veta pri diktovaní delí. */
+.cut {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.1em;
+  margin: 0 0.45em;
+  background: var(--blue-mid);
+  vertical-align: -0.15em;
+}
+
+.chunklist {
+  display: grid;
+  gap: 0.375rem;
+  padding-left: 1.5rem;
+  list-style: decimal;
+  font-size: 1.0625rem;
+}
+
+/* ---------- Priebeh úloh ---------- */
+
+.progress {
+  height: 0.75rem;
+  margin: 0.75rem 0 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--blue-wash);
+}
+
+.progress i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--blue);
+  transition: width 400ms var(--ease);
+}
+
+.jobs-summary {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.jobs-list {
+  display: grid;
+  max-height: 22rem;
+  margin-top: 0.75rem;
+  overflow-y: auto;
+}
+
+.jobs-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1.5px solid var(--rule);
+}
+
+.jobs-list .meta {
+  display: block;
+}
+
+.jobs-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+/* ---------- Prehľad ---------- */
+
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.pipeline a {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.875rem 1rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pipeline a:hover {
+  border-color: var(--blue);
+  background: var(--blue-wash);
+}
+
+.pipeline strong {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.pipeline-step {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-bottom: 0.25rem;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.pipeline-step .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* ---------- Úprava diktátu, hlásenia ---------- */
+
+.voiceblock + .voiceblock {
+  padding-top: 1rem;
+  border-top: 1.5px solid var(--rule);
+}
+
+.cliplist {
+  display: grid;
+  margin-top: 0.5rem;
+}
+
+.cliplist li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.5rem;
+}
+
+.cliplist .is-sentence {
+  font-weight: 700;
+}
+
+.cliplist .is-chunk {
+  padding-left: 1.5rem;
+  color: var(--ink-soft);
+}
+
+.iconbtn-small {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1.5px solid var(--edge);
+  background: var(--sheet);
+  color: var(--blue);
+}
+
+.iconbtn-small:hover {
+  background: var(--blue-wash);
+}
+
+.iconbtn-small .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.report-message {
+  font-size: 1.0625rem;
+}
+
+.quote {
+  padding: 0.625rem 0.875rem;
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+code {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 4px;
+  background: var(--paper-deep);
+  font-size: 0.875em;
+}
+
+@media (max-width: 54rem) {
+  body.admin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-side {
+    position: static;
+    height: auto;
+  }
+  .admin-main {
+    padding: 1.25rem var(--gutter) 3rem;
+  }
+  .grades-wide {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .toolbar {
+    position: static;
+  }
+}

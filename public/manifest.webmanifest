@@ -1,0 +1,26 @@
+{
+  "name": "Diktáty",
+  "short_name": "Diktáty",
+  "description": "Precvičovanie diktátov: aplikácia vymyslí diktát podľa ročníka a prečíta ho nahlas po častiach.",
+  "lang": "sk",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf7ee",
+  "theme_color": "#1d43c2",
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

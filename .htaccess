@@ -1,0 +1,12 @@
+# Pre hosting, kde sa nedá nastaviť koreň webu na priečinok public/:
+# všetky požiadavky sa presmerujú doň a zvyšok projektu zostane zvonku neprístupný.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|bin|config|database|docs|storage|vendor)(/|$) - [F,L]
+    RewriteRule ^\. - [F,L]
+    RewriteRule ^(composer\.(json|lock)|README\.md)$ - [F,L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

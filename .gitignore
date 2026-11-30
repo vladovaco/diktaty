@@ -1,0 +1,6 @@
+/vendor/
+/config/config.local.php
+/storage/audio/*
+!/storage/audio/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
